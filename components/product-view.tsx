@@ -64,6 +64,21 @@ export default function ProductView({
   }, [product]);
 
   const images = Array.isArray(product.img) ? product.img : [];
+  const many = images.length > 1;
+  const step = (by: number) =>
+    setActiveImage((i) => (i + by + images.length) % images.length);
+
+  /* Swipe left or right on the photo to move through the gallery. */
+  const swipeFrom = React.useRef<number | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    swipeFrom.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (swipeFrom.current === null || !many) return;
+    const dx = e.changedTouches[0].clientX - swipeFrom.current;
+    swipeFrom.current = null;
+    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  };
   const trigger = triggerOf(product as AnyProduct & { type?: string });
   const specs = [
     ...(trigger
@@ -97,7 +112,11 @@ export default function ProductView({
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-10 px-6 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:px-10 lg:py-16">
         {/* Gallery */}
         <div>
-          <div className="photo-plate relative aspect-[4/3] overflow-hidden border border-hair">
+          <div
+            className="photo-plate relative aspect-[4/3] overflow-hidden border border-hair"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
             {images[activeImage] ? (
               <Lens
                 zoomFactor={2}
@@ -125,6 +144,31 @@ export default function ProductView({
               aria-hidden="true"
               className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-paper-shade"
             />
+
+            {many && (
+              <>
+                {([-1, 1] as const).map((by) => (
+                  <button
+                    key={by}
+                    type="button"
+                    onClick={() => step(by)}
+                    aria-label={by < 0 ? "Previous photo" : "Next photo"}
+                    className={cn(
+                      "absolute top-1/2 z-30 grid h-10 w-10 -translate-y-1/2 place-items-center border border-hair bg-void/70 text-ink backdrop-blur transition-colors hover:border-signal hover:text-signal",
+                      by < 0 ? "left-3" : "right-3"
+                    )}
+                  >
+                    <span aria-hidden="true">{by < 0 ? "←" : "→"}</span>
+                  </button>
+                ))}
+                <p
+                  aria-live="polite"
+                  className="data-sm absolute bottom-3 left-1/2 z-30 -translate-x-1/2 bg-void/70 px-2.5 py-1 text-ink tabular-nums backdrop-blur"
+                >
+                  {activeImage + 1} / {images.length}
+                </p>
+              </>
+            )}
           </div>
 
           {images.length > 1 && (
@@ -197,8 +241,12 @@ export default function ProductView({
           </div>
 
           <div className="mt-6">
+            {/* "Excluding 18% GST" is printed just above, so the button
+                stays on one line on a phone. The full line still goes into
+                the order email. */}
             <GetStartedButton
               price={`Order — ₹${formatINR(product.price)} (excluding 18% GST)`}
+              label={`Order — ₹${formatINR(product.price)}`}
             />
           </div>
 

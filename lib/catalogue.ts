@@ -140,3 +140,6 @@ export const DEPARTMENT_TILES: { title: string; header: string }[] = [
   { title: "Pellets", header: "/pellets.jpg" },
   { title: "Accessories", header: "/img2.png" },
 ];
+
+/** Cards per page on /explore: the first page is server-rendered, the rest load on scroll. */
+export const EXPLORE_PAGE_SIZE = 9;

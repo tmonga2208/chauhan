@@ -63,10 +63,10 @@ export default function Hero() {
   const sheet = SHEETS[discipline];
 
   return (
-    <section className="relative isolate min-h-[92svh] overflow-hidden border-b border-hair">
+    <section className="relative isolate overflow-hidden border-b border-hair sm:min-h-[92svh]">
       <GridRules className="-z-10" />
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 pt-20 pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:px-10 lg:pt-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-6 px-6 pt-20 pb-12 sm:gap-12 sm:pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:px-10 lg:pt-24">
         {/* --- Thesis ---------------------------------------------------- */}
         <div className="relative z-10 max-w-2xl">
           <div className="flex flex-wrap items-center gap-4">
@@ -153,7 +153,8 @@ export default function Hero() {
         </div>
 
         {/* --- The face -------------------------------------------------- */}
-        <div className="relative h-[46svh] min-h-[320px] lg:h-[74svh]">
+        {/* Smaller on a phone, so the products below come into view sooner. */}
+        <div className="relative h-[30svh] min-h-[220px] sm:h-[46svh] sm:min-h-[320px] lg:h-[74svh]">
           <TargetScene discipline={discipline} />
           <p className="data-sm absolute bottom-0 right-0 hidden text-ink-faint lg:block">
             {sheet.caption}
