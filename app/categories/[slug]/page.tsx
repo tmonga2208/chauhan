@@ -14,9 +14,14 @@ export function generateStaticParams() {
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const heading = TITLES[(await params).slug];
+  const slug = (await params).slug;
+  const heading = TITLES[slug];
   if (!heading) return {};
-  return { title: heading.title, description: heading.lede };
+  return {
+    title: heading.title,
+    description: heading.lede,
+    alternates: { canonical: `/categories/${slug}` },
+  };
 }
 
 export default async function CategoryPage({ params }: Params) {
