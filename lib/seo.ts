@@ -32,12 +32,16 @@ export const organizationJsonLd = {
 /* Brand from the product name, only where the name says it. LG/LP 400
    and 500 are Walther's own model lines; "for Walther" parts are not. */
 const BRANDS: [RegExp, string][] = [
+  // First: TEC-HRO names other brands' kit ("TEC-HRO SCATT clip").
+  [/\btec-hro\b/i, "TEC-HRO"],
   [/(?<!for\s+(all\s+)?)\bwalther\b|^(lg|lp)\s?[45]00/i, "Walther"],
   [/\bmec\b/i, "MEC"],
   [/\bscatt\b/i, "SCATT"],
   [/\bsauer\b/i, "Sauer"],
   [/\bahg\b/i, "AHG"],
   [/\bqys\b/i, "QYS"],
+  [/\bx-bionic\b/i, "X-BIONIC"],
+  [/\bstarik\b/i, "Starik"],
 ];
 
 export function brandOf(title: string): string | undefined {
