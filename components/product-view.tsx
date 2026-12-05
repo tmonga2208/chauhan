@@ -21,6 +21,7 @@ import {
   typeOf,
 } from "@/lib/catalogue";
 import type { Product } from "@/lib/products";
+import { AskOnWhatsApp } from "@/components/whatsapp";
 
 type AnyProduct = Product;
 
@@ -260,6 +261,10 @@ export default function ProductView({
               price={`Order — ₹${formatINR(product.price)} (excluding 18% GST)`}
               label={`Order — ₹${formatINR(product.price)}`}
             />
+          </div>
+
+          <div className="mt-3">
+            <AskOnWhatsApp name={name} price={formatINR(product.price)} id={product.id} />
           </div>
 
           <p className="data-sm mt-4 text-ink-faint">
