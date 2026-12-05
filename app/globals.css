@@ -19,8 +19,8 @@
   /* --- Ink ------------------------------------------------------------ */
   --color-ink: oklch(0.97 0 0);
   --color-ink-muted: oklch(0.72 0.008 265);
-  --color-ink-dim: oklch(0.53 0.008 265);
-  --color-ink-faint: oklch(0.4 0.008 265);
+  --color-ink-dim: oklch(0.6 0.008 265);
+  --color-ink-faint: oklch(0.5 0.008 265);
 
   /* --- Signal: the bullseye red from the logo mark --------------------- */
   --color-signal: oklch(0.585 0.215 27);
@@ -185,18 +185,20 @@
 
 @layer components {
   /* --- Data role: every spec value, price unit and label ---------------- */
+  /* Sizes set for reading on a phone: 12px and 11px, tracking eased so the
+     wider letters don't run long. */
   .data {
     font-family: var(--font-data);
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     font-weight: 500;
   }
 
   .data-sm {
     font-family: var(--font-data);
-    font-size: 0.625rem;
-    letter-spacing: 0.18em;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 500;
   }

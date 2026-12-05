@@ -129,7 +129,7 @@ export const DEPARTMENT_COPY: Record<string, { title: string; lede: string }> = 
   },
   accessories: {
     title: "Accessories",
-    lede: "Sights, grips, cylinders, cases and range kit.",
+    lede: "Sights, triggers, stocks, rests, training kit and range gear.",
   },
 };
 
@@ -143,3 +143,84 @@ export const DEPARTMENT_TILES: { title: string; header: string }[] = [
 
 /** Cards per page on /explore: the first page is server-rendered, the rest load on scroll. */
 export const EXPLORE_PAGE_SIZE = 9;
+
+/* --- Accessory types ------------------------------------------------------
+   Saved in the CMS as a second category, e.g. "Accessories, Triggers, Rifle".
+   Each type has its own page at /categories/accessories/<slug>. */
+export type AccessoryType = { slug: string; name: string };
+
+export const ACCESSORY_TYPES: AccessoryType[] = [
+  { slug: "sights", name: "Sights & optics" },
+  { slug: "triggers", name: "Triggers" },
+  { slug: "stocks", name: "Stocks & butt plates" },
+  { slug: "grips", name: "Grips & hand rests" },
+  { slug: "rests", name: "Rests & stands" },
+  { slug: "weights", name: "Weights & barrel sleeves" },
+  { slug: "training", name: "Training & electronics" },
+  { slug: "air", name: "Air supply" },
+  { slug: "cleaning", name: "Cleaning & tools" },
+  { slug: "clothing", name: "Clothing, bags & slings" },
+];
+
+const typeKey = (s: string) => s.toLowerCase().replace(/\band\b/g, "&").replace(/[^a-z&]/g, "");
+
+/** The accessory type saved in a product's categories, if any. */
+export function typeOf(
+  product: Pick<ProductProps, "categories">
+): AccessoryType | null {
+  const tags = (product.categories ?? []).flatMap((c) => c.split(","));
+  for (const tag of tags) {
+    const key = typeKey(tag);
+    const found = ACCESSORY_TYPES.find((t) => typeKey(t.name) === key || t.slug === key);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** The short label over a product's name: "Triggers · Air rifle", "Air pistols". */
+export function labelOf(
+  product: Pick<ProductProps, "categories" | "slug">
+): string {
+  const type = typeOf(product);
+  const department = departmentOf(product.slug);
+  if (!type) return DEPARTMENT_NAMES[department] ?? product.categories?.[0] ?? "Catalogue";
+  const fits = department === "airrifle" || department === "airpistol" ? [] : fitsOf(product);
+  return [type.name, ...fits.map((f) => `Air ${f.toLowerCase()}`)].join(" · ");
+}
+
+/* Brand from the product name, only where the name says it. LG/LP 400
+   and 500 are Walther's own model lines; "for Walther" parts are not. */
+const BRANDS: [RegExp, string][] = [
+  // First: TEC-HRO names other brands' kit ("TEC-HRO SCATT clip").
+  [/\btec-hro\b/i, "TEC-HRO"],
+  [/(?<!for\s+(all\s+)?)\bwalther\b|^(lg|lp)\s?[45]00/i, "Walther"],
+  [/\bmec\b/i, "MEC"],
+  [/\bscatt\b/i, "SCATT"],
+  [/\bsauer\b/i, "Sauer"],
+  [/\bahg\b/i, "AHG"],
+  [/\bqys\b/i, "QYS"],
+  [/\bx-bionic\b/i, "X-BIONIC"],
+  [/\bstarik\b/i, "Starik"],
+];
+
+export function brandOf(title: string): string | undefined {
+  return BRANDS.find(([pattern]) => pattern.test(title.trim()))?.[1];
+}
+
+/** Price filter bands: guns cost lakhs, accessories and pellets don't. */
+const MAX = Number.MAX_SAFE_INTEGER;
+export function priceBandsFor(department: string): { label: string; range: [number, number] }[] {
+  if (department === "airrifle" || department === "airpistol")
+    return [
+      { label: "Under ₹1,00,000", range: [0, 100000] },
+      { label: "₹1,00,000 – ₹5,00,000", range: [100000, 500000] },
+      { label: "₹5,00,000 – ₹10,00,000", range: [500000, 1000000] },
+      { label: "Above ₹10,00,000", range: [1000000, MAX] },
+    ];
+  return [
+    { label: "Under ₹5,000", range: [0, 5000] },
+    { label: "₹5,000 – ₹20,000", range: [5000, 20000] },
+    { label: "₹20,000 – ₹1,00,000", range: [20000, 100000] },
+    { label: "Above ₹1,00,000", range: [100000, MAX] },
+  ];
+}

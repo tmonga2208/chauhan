@@ -14,8 +14,9 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <FeaturedCarousel products={await getFeatured()} />
+      {/* Departments first, so a visitor sees where to go right after the hero. */}
       <CategoriesComp categories={DEPARTMENT_TILES} />
+      <FeaturedCarousel products={await getFeatured()} />
     </>
   );
 }

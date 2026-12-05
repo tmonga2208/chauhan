@@ -15,7 +15,10 @@ import {
   displayTitle,
   fitsOf,
   formatINR,
+  labelOf,
+  stripHTML,
   triggerOf,
+  typeOf,
 } from "@/lib/catalogue";
 import type { Product } from "@/lib/products";
 
@@ -104,6 +107,7 @@ export default function ProductView({
         ? "/pisto_dim2.png"
         : null;
   const fits = fitsOf(product);
+  const type = department === "accessories" ? typeOf(product) : null;
   const others = related;
 
   return (
@@ -204,7 +208,7 @@ export default function ProductView({
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="data flex items-center gap-3 text-signal">
             <span className="h-px w-6 bg-signal/50" aria-hidden="true" />
-            {product.categories?.[0] ?? "Catalogue"}
+            {labelOf(product)}
           </p>
 
           <h1 className="display mt-5 text-display-sm text-ink text-balance">
@@ -219,6 +223,14 @@ export default function ProductView({
               >
                 {DEPARTMENT_NAMES[department]}
               </Link>
+              {type && (
+                <Link
+                  href={`/categories/${department}/${type.slug}`}
+                  className="data-sm border border-hair px-3 py-1.5 text-ink-muted transition-colors hover:border-signal hover:text-signal"
+                >
+                  {type.name}
+                </Link>
+              )}
               {!isGun &&
                 fits.map((fit) => (
                   <span
@@ -261,9 +273,12 @@ export default function ProductView({
           </p>
 
           {product.included ? (
-            // Closed by default so the price and Order button stay the
-            // focus; the text is still in the page for search engines.
-            <details className="group mt-10 border-y border-hair">
+            // Open when the text is short, so it's read without a click;
+            // long gun descriptions stay folded under the Order button.
+            <details
+              className="group mt-10 border-y border-hair"
+              open={stripHTML(product.included).length < 600}
+            >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
                 <h2 className="data text-ink-dim transition-colors group-hover:text-ink">
                   Description

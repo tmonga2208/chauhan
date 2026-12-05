@@ -9,24 +9,27 @@ import { PageHeader } from "@/components/page-header";
 import { Reticle } from "@/components/instrument";
 import { cn } from "@/lib/utils";
 import {
+  ACCESSORY_TYPES,
   DEPARTMENT_COPY as TITLES,
+  brandOf,
   departmentOf,
   fitsOf,
+  priceBandsFor,
   triggerOf,
+  typeOf,
   type Fit,
 } from "@/lib/catalogue";
 import type { ProductProps } from "@/types/product";
 
 const MAX_PRICE = Number.MAX_SAFE_INTEGER;
-const INITIAL_LOAD = 9;
-const LOAD_MORE = 6;
+// Cards per batch; the next batch loads as the last row comes into view.
+const BATCH = 24;
 
-
-const PRICE_BANDS: { label: string; range: [number, number] }[] = [
-  { label: "Under ₹1,00,000", range: [0, 100000] },
-  { label: "₹1,00,000 – ₹5,00,000", range: [100000, 500000] },
-  { label: "₹5,00,000 – ₹10,00,000", range: [500000, 1000000] },
-  { label: "Above ₹10,00,000", range: [1000000, MAX_PRICE] },
+type Sort = "default" | "price-asc" | "price-desc";
+const SORTS: { value: Sort; label: string }[] = [
+  { value: "default", label: "Recommended" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
 ];
 
 /** A hairline check row. */
@@ -90,11 +93,16 @@ function FilterGroup({
 export default function CategoryView({
   slug,
   products,
+  activeType,
 }: {
   slug: string;
   products: ProductProps[];
+  /** Accessory type slug, on /categories/accessories/<type>. */
+  activeType?: string;
 }) {
   const [page, setPage] = React.useState(1);
+  const [sort, setSort] = React.useState<Sort>("default");
+  const [selectedBrands, setSelectedBrands] = React.useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = React.useState(false);
 
   const [priceRange, setPriceRange] = React.useState<[number, number]>([
@@ -104,15 +112,45 @@ export default function CategoryView({
   const [selectedFits, setSelectedFits] = React.useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = React.useState<string[]>([]);
 
-  const inCategory = React.useMemo(
+  const inDepartment = React.useMemo(
     () => products.filter((p) => departmentOf(p?.slug) === slug),
     [products, slug]
   );
 
-  const heading = TITLES[slug] ?? {
+  // Type buttons, with counts, wherever products carry a type.
+  const typeCounts = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    inDepartment.forEach((p) => {
+      const t = typeOf(p);
+      if (t) counts.set(t.slug, (counts.get(t.slug) ?? 0) + 1);
+    });
+    return ACCESSORY_TYPES.filter((t) => counts.has(t.slug)).map((t) => ({
+      ...t,
+      count: counts.get(t.slug)!,
+    }));
+  }, [inDepartment]);
+  const type = ACCESSORY_TYPES.find((t) => t.slug === activeType);
+
+  const inCategory = React.useMemo(
+    () => (type ? inDepartment.filter((p) => typeOf(p)?.slug === type.slug) : inDepartment),
+    [inDepartment, type]
+  );
+
+  const department = TITLES[slug] ?? {
     title: inCategory[0]?.categories?.[0] ?? "Products",
     lede: "",
   };
+  const heading = type ? { title: type.name, lede: "" } : department;
+  const priceBands = priceBandsFor(slug);
+
+  const brandOptions = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    inCategory.forEach((p) => {
+      const b = brandOf(p.title);
+      if (b) counts.set(b, (counts.get(b) ?? 0) + 1);
+    });
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([b]) => b);
+  }, [inCategory]);
 
   const isGun = slug.includes("airrifle") || slug.includes("airpistol");
 
@@ -143,14 +181,37 @@ export default function CategoryView({
           selectedFits.length === 0 ||
           fitsOf(item).some((f) => selectedFits.includes(f));
 
-        return matchesType && matchesPrice && matchesFit;
+        const matchesBrand =
+          selectedBrands.length === 0 ||
+          selectedBrands.includes(brandOf(item.title) ?? "");
+
+        return matchesType && matchesPrice && matchesFit && matchesBrand;
       }),
-    [inCategory, selectedTypes, priceRange, selectedFits]
+    [inCategory, selectedTypes, priceRange, selectedFits, selectedBrands]
   );
 
-  const shown = page === 1 ? INITIAL_LOAD : INITIAL_LOAD + (page - 1) * LOAD_MORE;
-  const visible = filtered.slice(0, shown);
-  const hasMore = shown < filtered.length;
+  const sorted = React.useMemo(() => {
+    if (sort === "default") return filtered;
+    const dir = sort === "price-asc" ? 1 : -1;
+    return [...filtered].sort((a, b) => dir * (Number(a.price) - Number(b.price)));
+  }, [filtered, sort]);
+
+  const shown = page * BATCH;
+  const visible = sorted.slice(0, shown);
+  const hasMore = shown < sorted.length;
+
+  // Load the next batch as the end of the grid comes into view.
+  const sentinel = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    const node = sentinel.current;
+    if (!node || !hasMore) return;
+    const io = new IntersectionObserver(
+      (entries) => entries[0].isIntersecting && setPage((p) => p + 1),
+      { rootMargin: "600px" }
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [hasMore, page]);
 
   const toggle =
     (setter: React.Dispatch<React.SetStateAction<string[]>>) => (value: string) => {
@@ -163,9 +224,11 @@ export default function CategoryView({
   const activeCount =
     selectedFits.length +
     selectedTypes.length +
+    selectedBrands.length +
     (priceRange[0] > 0 || priceRange[1] < MAX_PRICE ? 1 : 0);
 
   const reset = () => {
+    setSelectedBrands([]);
     setSelectedFits([]);
     setSelectedTypes([]);
     setPriceRange([0, MAX_PRICE]);
@@ -189,7 +252,7 @@ export default function CategoryView({
       )}
 
       <FilterGroup heading="Price">
-        {PRICE_BANDS.map(({ label, range }) => {
+        {priceBands.map(({ label, range }) => {
           const checked = priceRange[0] === range[0] && priceRange[1] === range[1];
           return (
             <CheckRow
@@ -219,16 +282,80 @@ export default function CategoryView({
           ))}
         </FilterGroup>
       )}
+
+      {brandOptions.length > 1 && (
+        <FilterGroup heading="Brand">
+          {brandOptions.map((brand) => (
+            <CheckRow
+              key={brand}
+              checked={selectedBrands.includes(brand)}
+              onToggle={() => toggle(setSelectedBrands)(brand)}
+            >
+              {brand}
+            </CheckRow>
+          ))}
+        </FilterGroup>
+      )}
     </>
+  );
+
+  const sortControl = (
+    <label className="data flex items-center gap-3 text-ink-dim">
+      <span className="hidden sm:inline">Sort</span>
+      <select
+        value={sort}
+        onChange={(e) => {
+          setSort(e.target.value as Sort);
+          setPage(1);
+        }}
+        className="data h-10 border border-hair-strong bg-void px-3 text-ink focus:border-signal focus:outline-none"
+      >
+        {SORTS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const typeNav = typeCounts.length > 0 && (
+    <nav aria-label="Accessory types" className="mb-8 -mx-6 overflow-x-auto px-6 no-scrollbar lg:mx-0 lg:px-0">
+      <ul className="flex gap-2 lg:flex-wrap">
+        {[{ slug: "", name: "All", count: inDepartment.length }, ...typeCounts].map((t) => {
+          const active = (type?.slug ?? "") === t.slug;
+          return (
+            <li key={t.slug || "all"} className="shrink-0">
+              <Link
+                href={t.slug ? `/categories/${slug}/${t.slug}` : `/categories/${slug}`}
+                aria-current={active ? "page" : undefined}
+                scroll={false}
+                className={cn(
+                  "data inline-flex h-10 items-center gap-2 border px-4 transition-colors duration-300",
+                  active
+                    ? "border-signal bg-signal text-paper"
+                    : "border-hair-strong text-ink-muted hover:border-ink-dim hover:text-ink"
+                )}
+              >
+                {t.name}
+                <span className={cn("tabular-nums", active ? "text-paper/70" : "text-ink-faint")}>
+                  {t.count}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 
   return (
     <>
       <PageHeader
-        eyebrow="Department"
+        eyebrow={type ? department.title : "Department"}
         title={heading.title}
         lede={heading.lede || undefined}
-        meta={`${visible.length} of ${filtered.length} shown`}
+        meta={`${visible.length} of ${sorted.length} shown`}
         action={
           <Dialog.Root open={filtersOpen} onOpenChange={setFiltersOpen}>
             <Dialog.Trigger className="data inline-flex h-12 items-center gap-3 border border-hair-strong px-6 text-ink transition-colors hover:border-signal hover:text-signal lg:hidden">
@@ -263,7 +390,7 @@ export default function CategoryView({
                     onClick={() => setFiltersOpen(false)}
                     className="data h-12 w-full bg-signal text-paper"
                   >
-                    Show {filtered.length} products
+                    Show {sorted.length} products
                   </button>
                 </div>
               </Dialog.Content>
@@ -294,6 +421,8 @@ export default function CategoryView({
 
         {/* Grid */}
         <main className="min-w-0 flex-1">
+          {typeNav}
+          <div className="mb-6 flex items-center justify-end">{sortControl}</div>
           {visible.length > 0 ? (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -305,13 +434,14 @@ export default function CategoryView({
                     img={item.img}
                     price={Number(item.price)}
                     categories={item.categories}
+                    slug={item.slug}
                     priority={i < 3}
                   />
                 ))}
               </div>
 
               {hasMore && (
-                <div className="mt-12 flex justify-center">
+                <div ref={sentinel} className="mt-12 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setPage((p) => p + 1)}
