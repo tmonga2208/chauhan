@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getProducts } from "@/lib/products";
-import { DEPARTMENT_COPY } from "@/lib/catalogue";
+import { ACCESSORY_TYPES, DEPARTMENT_COPY } from "@/lib/catalogue";
 
 const SITE = "https://www.chauhansports.com";
 
@@ -15,6 +15,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE}/categories/${slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    ...ACCESSORY_TYPES.map((t) => ({
+      url: `${SITE}/categories/accessories/${t.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
     })),
     ...products.map((p) => ({
       url: `${SITE}/products/${p.id}`,

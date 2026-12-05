@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/products";
-import { displayTitle, stripHTML } from "@/lib/catalogue";
+import { brandOf, displayTitle, stripHTML } from "@/lib/catalogue";
 
 export const SITE = "https://www.chauhansports.com";
 export const INSTAGRAM = "https://www.instagram.com/chauhansports/";
@@ -28,25 +28,6 @@ export const organizationJsonLd = {
   areaServed: "IN",
   sameAs: [INSTAGRAM],
 };
-
-/* Brand from the product name, only where the name says it. LG/LP 400
-   and 500 are Walther's own model lines; "for Walther" parts are not. */
-const BRANDS: [RegExp, string][] = [
-  // First: TEC-HRO names other brands' kit ("TEC-HRO SCATT clip").
-  [/\btec-hro\b/i, "TEC-HRO"],
-  [/(?<!for\s+(all\s+)?)\bwalther\b|^(lg|lp)\s?[45]00/i, "Walther"],
-  [/\bmec\b/i, "MEC"],
-  [/\bscatt\b/i, "SCATT"],
-  [/\bsauer\b/i, "Sauer"],
-  [/\bahg\b/i, "AHG"],
-  [/\bqys\b/i, "QYS"],
-  [/\bx-bionic\b/i, "X-BIONIC"],
-  [/\bstarik\b/i, "Starik"],
-];
-
-export function brandOf(title: string): string | undefined {
-  return BRANDS.find(([pattern]) => pattern.test(title.trim()))?.[1];
-}
 
 export function productJsonLd(product: Product) {
   const name = displayTitle(product.title);

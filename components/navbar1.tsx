@@ -8,12 +8,13 @@ import { Menu, Search, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { SearchPalette, useSearchHotkey } from "@/components/search-palette";
 import { cn } from "@/lib/utils";
+import { ACCESSORY_TYPES } from "@/lib/catalogue";
 
 /* ==========================================================================
    Navigation.
-   Four categories don't need a dropdown, so the menu is flat — one click to
-   any department. The bar condenses on scroll and the hairline underneath
-   is the same rule used everywhere else on the site.
+   One click to any department; Accessories also opens a list of its types,
+   since it holds most of the catalogue. The bar condenses on scroll and the
+   hairline underneath is the same rule used everywhere else on the site.
    ========================================================================== */
 
 const MENU = [
@@ -80,9 +81,11 @@ const Navbar1 = () => {
           <nav className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {MENU.map((item) => {
-                const active = pathname === item.url;
+                const active =
+                  pathname === item.url || pathname.startsWith(item.url + "/");
+                const sub = item.url === "/categories/accessories";
                 return (
-                  <li key={item.url}>
+                  <li key={item.url} className={cn(sub && "group/sub relative")}>
                     <Link
                       href={item.url}
                       aria-current={active ? "page" : undefined}
@@ -102,6 +105,30 @@ const Navbar1 = () => {
                         )}
                       />
                     </Link>
+                    {sub && (
+                      <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition-opacity duration-200 group-focus-within/sub:visible group-focus-within/sub:opacity-100 group-hover/sub:visible group-hover/sub:opacity-100">
+                        <ul className="grid w-[30rem] grid-cols-2 border border-hair-strong bg-void/95 p-2 backdrop-blur-xl">
+                          {ACCESSORY_TYPES.map((t) => (
+                            <li key={t.slug}>
+                              <Link
+                                href={`${item.url}/${t.slug}`}
+                                className="block px-3 py-2.5 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+                              >
+                                {t.name}
+                              </Link>
+                            </li>
+                          ))}
+                          <li className="col-span-2 mt-1 border-t border-hair pt-1">
+                            <Link
+                              href={item.url}
+                              className="data block px-3 py-2.5 text-signal transition-colors hover:bg-raised"
+                            >
+                              All accessories →
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -170,6 +197,20 @@ const Navbar1 = () => {
                               →
                             </span>
                           </Link>
+                          {item.url === "/categories/accessories" && (
+                            <ul className="grid grid-cols-2 gap-x-4 border-b border-hair py-3">
+                              {ACCESSORY_TYPES.map((t) => (
+                                <li key={t.slug}>
+                                  <Link
+                                    href={`${item.url}/${t.slug}`}
+                                    className="block py-2 text-sm text-ink-muted transition-colors hover:text-signal"
+                                  >
+                                    {t.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </li>
                       ))}
                     </ul>

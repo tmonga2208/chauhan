@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { NoPhoto, Price } from "@/components/instrument";
 import type { ProductProps } from "@/types/product";
-import { displayTitle } from "@/lib/catalogue";
+import { displayTitle, labelOf } from "@/lib/catalogue";
 
 /* ==========================================================================
    The catalogue card.
@@ -26,13 +26,15 @@ export function ProductCard({
   img,
   price,
   categories,
+  slug,
   id,
   className,
   model,
   year,
   priority = false,
 }: Props) {
-  const category = categories?.[0];
+  // "Triggers · Air rifle" rather than the raw CMS tag.
+  const category = categories?.length ? labelOf({ categories, slug }) : undefined;
 
   return (
     <Link
