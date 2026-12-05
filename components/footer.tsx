@@ -1,4 +1,6 @@
 import * as React from "react";
+import { WhatsAppIcon } from "@/components/icons/whatsapp";
+import { whatsappLink } from "@/lib/contact";
 import Image from "next/image";
 import Link from "next/link";
 import { Instagram, Mail, MapPin, Phone } from "lucide-react";
@@ -102,6 +104,17 @@ export default function Footer() {
                   <span className="font-data tabular-nums">
                     +91 96614 70953
                   </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={whatsappLink("Hello Chauhan Sports, I have a question.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-3 text-ink-muted transition-colors duration-300 hover:text-ink"
+                >
+                  <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" />
+                  <span>WhatsApp us</span>
                 </a>
               </li>
               <li>

@@ -4,6 +4,7 @@ import { Navbar1 } from "@/components/navbar1";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import Footer from "@/components/footer";
+import { WhatsAppFloat } from "@/components/whatsapp";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE, jsonLd, organizationJsonLd } from "@/lib/seo";
 
@@ -63,6 +64,7 @@ export default function RootLayout({
         <Navbar1 />
         <main>{children}</main>
         <Footer />
+        <WhatsAppFloat />
         <Toaster />
       </body>
     </html>
