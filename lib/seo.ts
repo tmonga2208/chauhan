@@ -29,6 +29,56 @@ export const organizationJsonLd = {
   sameAs: [INSTAGRAM],
 };
 
+/* --- Search copy for India ------------------------------------------------
+   What people in India type: "<product> price in India", "air rifle shop
+   Patna", "TEC-HRO India". Titles and descriptions say it plainly; the
+   intro is shown under each department's grid. Only true claims: prices
+   in rupees before GST, ordering online or on WhatsApp, courier from Patna. */
+export const DEPARTMENT_SEO: Record<string, { title: string; description: string; intro: string }> = {
+  airrifle: {
+    title: "Air rifles in India: Walther LG400 & LG500 10m match rifles",
+    description:
+      "Walther LG400 and LG500 ISSF 10m match air rifles in India, with prices in ₹. From Chauhan Sports, Patna: order online or on WhatsApp.",
+    intro:
+      "Chauhan Sports is a shooting shop in Patna, Bihar, run by a shooter. We sell Walther LG400 and LG500 match air rifles for ISSF 10m events, in mechanical and electronic trigger versions, with prices shown in rupees before 18% GST. Order online or message us on WhatsApp; orders ship from Patna by courier.",
+  },
+  airpistol: {
+    title: "Air pistols in India: Walther LP500 10m match pistols",
+    description:
+      "Walther LP500 ISSF 10m match air pistols in India, with prices in ₹. From Chauhan Sports, Patna: order online or on WhatsApp.",
+    intro:
+      "We sell Walther LP500 match air pistols for ISSF 10m events, with mechanical and electronic triggers. Prices are shown in rupees before 18% GST. Ask us anything on WhatsApp before you order; orders ship from Patna by courier.",
+  },
+  pellets: {
+    title: "Match pellets in India: 4.5mm (.177) air rifle & pistol pellets",
+    description:
+      "4.5mm (.177) match pellets for 10m air rifle and air pistol in India, with prices in ₹. From Chauhan Sports, Patna.",
+    intro:
+      "Match-grade 4.5mm (.177) pellets for 10m air rifle and air pistol. Message us on WhatsApp to check what's in stock before you order.",
+  },
+  accessories: {
+    title: "Shooting accessories in India: TEC-HRO, MEC & Walther",
+    description:
+      "ISSF shooting accessories in India: TEC-HRO and MEC sights, triggers, stocks, rests and training kit, with prices in ₹. From Chauhan Sports, Patna.",
+    intro:
+      "Accessories for 10m air rifle and air pistol shooters in India: the TEC-HRO range from Germany (sight risers, clear-sight front sights, touch triggers, fanatic stocks, rests and stands), MEC sights and triggers, and Walther parts. Prices are in rupees before 18% GST. Order online or on WhatsApp; orders ship from Patna by courier.",
+  },
+};
+
+/** Home → … → this page, for the breadcrumb under the result in Google. */
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Home", path: "/" }, ...items].map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${SITE}${item.path === "/" ? "" : item.path}`,
+    })),
+  };
+}
+
 export function productJsonLd(product: Product) {
   const name = displayTitle(product.title);
   const url = `${SITE}/products/${product.id}`;

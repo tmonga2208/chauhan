@@ -25,12 +25,13 @@ const plexMono = IBM_Plex_Mono({
 });
 
 const DESCRIPTION =
-  "Competition air pistols, air rifles, pellets and accessories for ISSF 10m shooting, from Chauhan Sports in Patna.";
+  "ISSF 10m air rifles, air pistols and shooting accessories in India (Walther, TEC-HRO, MEC) from Chauhan Sports, Patna. Prices in ₹; order online or on WhatsApp.";
+const TITLE = "Chauhan Sports — Air rifles, air pistols & shooting accessories in India";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "Chauhan Sports — Match air pistols, rifles and pellets",
+    default: TITLE,
     template: "%s · Chauhan Sports",
   },
   description: DESCRIPTION,
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Chauhan Sports",
     locale: "en_IN",
-    title: "Chauhan Sports — Match air pistols, rifles and pellets",
+    title: TITLE,
     description: DESCRIPTION,
     images: [{ url: "/rifle.jpg", width: 1920, height: 1130, alt: "Walther LG500 itec match air rifle" }],
   },
@@ -52,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body
         className={`${archivo.variable} ${plexMono.variable} bg-void text-ink antialiased`}
       >
